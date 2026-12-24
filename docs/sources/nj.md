@@ -68,6 +68,8 @@ Table 7 header verbatim: "NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, A
 - `% Chng` cells carry markers (`∆`, `*`, `##`, `###`) that sit in their own tokens.
 - Footnote: "Effective July 2013 this data query source was converted to the SDW." — a series break before our window.
 - The report is a monthly snapshot; no evidence either way about revisions of past months.
+- **Suppression:** none found, and none would show. No report mentions withheld counts, no county cell of Table 7 is blank, and the counties sum to `NJ TOTAL` in every month. The smallest figure is 11 households also on cash assistance (Sussex, August 2026); the smallest county has 1,987 households. The `*` and `#` marks sit in the percent-change column and are no part of a count. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse nj` reads each month's report as the latest fetch found it, so a report replaced at its address would replace the earlier copy. None has changed between fetches so far (October 7 to December 22, 2026).
 
 ## 7. Download check
 

@@ -22,7 +22,7 @@ from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR, REPO_ROOT
 from snap_panel.site import commands, data, fna_county
 from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_site, build_state, dumps, no_page
-from snap_panel.site.data import github_repository, linked_archive_paths, links_block
+from snap_panel.site.data import built_from_block, github_repository, linked_archive_paths, links_block
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -527,6 +527,15 @@ def test_the_picture_is_the_archived_reports_own_page():
     png = (REPO_ROOT / "site" / ex["image"].lstrip("/")).read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n" and (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (ex["width"], ex["height"])
     assert [m["kind"] for m in ex["marks"]] == ["place", "place", "total"]
+
+
+def test_the_build_record_gives_one_date_or_a_count_with_the_first_and_the_last():
+    rows = [("one", "2026-12-04"), ("one", "2026-12-04"), ("one", None),
+            ("many", "2026-12-07"), ("many", "2025-01-11"), ("many", "2026-10-24"), ("many", "2025-01-11")]
+    panel = pl.DataFrame(rows, schema=["source_id", "vintage"], orient="row")
+    assert built_from_block(panel, "ab", "2026-12-22", {})["sources"] == {
+        "many": {"dates": 3, "first": "2025-01-11", "last": "2026-12-07"},
+        "one": "2026-12-04"}
 
 
 @pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")

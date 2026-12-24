@@ -91,6 +91,14 @@ list of consolidated offices.
   so revisions would appear as edits in place. Archive each page.
 - Fetch: 200 for both user agents; no block. Table markup uses `<th scope="row">` for
   the office number cell and `<td>` for the rest.
+- **Suppression:** none found, and none would show. The month pages say nothing about
+  withheld counts, no cell is blank or marked, and the units sum to `TOTAL STATE` in
+  every month. The smallest office prints 925 households and 1,667 persons (Mason,
+  November 2026). Checked 2026-12-24 by searching the text of every archived file for
+  wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse il` reads each month's page as the latest fetch found
+  it, so a page IDHS edits in place replaces the earlier copy of that month. No month
+  page has changed between fetches so far (October 7 to December 22, 2026).
 
 ## 7. Retrieval and structure check
 
@@ -163,8 +171,8 @@ Corrections to sections 1 to 7 above:
 2. The "Office Consolidated With" table on every month page (31 closed county
    offices; Moultrie is listed under Douglas, itself merged into Mid Illinois).
 3. The IDHS office locator, `page.aspx?module=12&officetype=5&county=<County>`,
-   archived for all 102 counties by `snap-panel fetch il --offices`. It is the
-   only source for 19 counties: Calhoun (Jersey), Clark, Cumberland, Piatt (Mid
+   archived for all 102 counties by `snap-panel fetch il --offices`. The crosswalk
+   takes 19 counties from it alone: Calhoun (Jersey), Clark, Cumberland, Piatt (Mid
    Illinois), De Witt, Menard (Logan), Edwards (Wabash), Gallatin (Saline),
    Grundy (LaSalle), Hardin (Massac), Jasper (Crawford), Johnson (Union), Lee
    (Ogle), Monroe (Randolph), Putnam (Bureau), Scott (Morgan), Stark (Henry),
@@ -177,6 +185,15 @@ The crosswalk follows the table, which IDHS prints beside the counts, and
 records the locator's answer in `LOCATOR_DISAGREES`. Both offices serve several
 counties, so no unit's `county_fips` depends on it.
 
+IDHS prints one more table, which the pipeline does not read: "FCRC County Number
+(formerly Item 53)" in its caseworkers' manual
+(`https://www.dhs.state.il.us/page.aspx?item=21262`, read 2026-12-24). It names, for
+each of 50 downstate counties, the office it was merged with, and says the list "is
+maintained for historical purposes". It agrees with the crosswalk on 18 of the 19
+counties above (Putnam by way of Marshall, itself merged into Bureau). It sends Hardin
+to Saline (090), where the locator says Massac, and it sends Pope to Saline, as the
+locator does.
+
 `check_crosswalk` (run on every parse) checks each FIPS against Census 2020 and
 that the offices plus Cook cover all 102 counties. Result: 21 single-county
 offices with a FIPS; 32 multi-county offices with `county_fips` null and
@@ -184,6 +201,29 @@ members listed. Kane has two offices (Aurora 053, which also serves Kendall,
 null; Elgin 114, 17089) and Madison two (Granite City 065, 17119; East Alton
 115, which also serves Bond, null). Elgin and Granite City carry their county's
 FIPS but are only part of it. The locator is the map as of October 2026.
+
+### Whether a county changed offices since January 2023
+
+Checked 2026-12-24 for the 19 locator-only counties and Pope (issue #17). Nothing found
+shows that one moved, and for most of them the evidence is indirect.
+
+- **Archived locator pages.** The Wayback Machine holds captures of two of the twenty
+  counties' pages. Wayne's name the Jefferson County office on 2023-01-27, 2024-05-20,
+  2024-10-11, 2025-07-18, 2025-11-25, and 2025-12-11, and Grundy's name the LaSalle
+  County office on 2022-01-22 and 2025-04-09, as the crosswalk does. It holds no capture
+  of the other 18 from 2022 to 2026.
+- **The counts.** A county that changed offices in one month would lower one office's
+  count and raise another's. Measured against the median downstate office, no office's
+  persons moved by more than 3.7 percent in any month from January 2023 to November 2026,
+  and none of the 15 offices serving these counties by more than 3.1 percent. Each of the
+  twenty holds between 5 and 53 percent of its office's residents (Census, 2024), and at
+  least four times the largest step its office took. A move in one month would therefore
+  have shown, unless the county's residents receive SNAP at less than a quarter of the
+  rate of its office's area. A move spread over many months might not have.
+- **The manual's table** is the same in all 23 captures from 2015-09-19 to 2025-12-11. It
+  is kept as history, so it would not necessarily record a move.
+
+The captures were read and not archived, since the pipeline does not read them.
 
 ### Reconciliation against FNA (persons and households; IDHS publishes no benefits)
 
@@ -243,9 +283,6 @@ with `CONSOLIDATED`; a month heading that disagrees with the year page's label.
   the panel builder), and the headline comparison excludes them.
 - Pope County: decided 2026-10-12, the consolidation table (Massac) stands; the
   locator's answer stays recorded in `LOCATOR_DISAGREES`.
-- The locator map is current. Whether any of the 19 locator-only counties
-  moved between offices since January 2023 is unknown. The Wayback Machine holds a
-  county page from 2023 on for two of them: Wayne (six captures from 2023-01-27; the
-  first lists the Jefferson County office, as the crosswalk does) and Grundy (one,
-  2025-04-09, not read). It holds none for the other 17 or for Pope (checked
-  2026-12-04; issue #17).
+- Which office serves Pope and Hardin. For Pope, the locator and the manual's table say
+  Saline, and only the consolidation table says Massac. For Hardin, the locator says Massac
+  and the manual's table says Saline (*Office to county map*, above).
