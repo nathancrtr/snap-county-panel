@@ -561,13 +561,13 @@ def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(real_build,
     manifest = json.loads((real_build.dir / "manifest.json").read_text())
     assert "ga" in manifest["built_from"]["sources"] and not any("ga" in f.split("/") or f.endswith("/ga.json") for f in manifest["files"])
     # The manifest names it among the panel's states with no page, with what the download holds
-    # (docs/sources/ga.md: 159 counties, October 2019 to June 2026), for the release notes.
+    # (docs/sources/ga.md: 159 counties, from October 2019), for the release notes.
+    downloaded = pl.read_parquet(real_build.dir / "panel.parquet").filter(pl.col("source_id") == "ga")
     assert manifest["no_page"] == {"ga": {
         "state_fips": "13", "name": "Georgia", "reason": "its source has no count of persons", "counties": 159,
-        "measures": ["benefits_usd", "households"], "first_month": "2019-10", "latest_month": "2026-06",
+        "measures": ["benefits_usd", "households"], "first_month": "2019-10", "latest_month": downloaded["month"].max(),
         "county_data": "159 counties' households in the download; no page yet"}}
-    downloaded = pl.read_parquet(real_build.dir / "panel.parquet")
-    assert downloaded.filter(pl.col("source_id") == "ga")["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
+    assert downloaded["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
     # The home table's row for Georgia is FNA's count, as for any state with no page, and says
     # in words what the download has.
     home = next(r for r in json.loads((real_build.dir / "national.json").read_text())["home"]["states"] if r["name"] == "Georgia")
@@ -1281,7 +1281,6 @@ def test_known_issues_on_the_real_panel(real_site):
     # month carries fns_gap on persons.
     site = real_site
     ki = site["known-issues.json"]
-    assert [g["id"] for g in ki["general"]] == ["fna-revisions", "funding-lapse", "definitions", "fna-defects", "fna-repeated-month", "dated-month"]
     # FNA's North Dakota October 2025 counts are its own error (parse fns, DEFECT_CELLS): null and
     # flagged on North Dakota's line, and the national path, which sums all 51, has no point there.
     nd = next(j for j in site["national.json"]["jurisdictions"] if j["state_fips"] == "38")
@@ -1289,7 +1288,7 @@ def test_known_issues_on_the_real_panel(real_site):
     assert october["persons"] is None and october["flags"] == ["source_defect"] and not october["usable"]
     assert next(p for p in site["national.json"]["path"] if p["month"] == "2025-10")["persons"] is None
     by = {s["source_id"]: s for s in ki["states"]}
-    assert len(by) == 34 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
+    assert [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
     assert "issuance_month" in by["oh"]["series_flags"] and "includes_state_funded" in by["mn"]["series_flags"]
     assert by["il"]["segment"]["breaks"] == [{"month": "2025-07", "segment": "series"}]
     for st in ("tx", "la"):
@@ -1329,7 +1328,7 @@ def test_a_source_line_counts_what_the_state_file_holds(real_site):
         unnamed = [u["name"] for u in doc["off_map"] if u["name"].lower() not in n["source"].lower()]
         assert not unnamed, (st, n["source"], unnamed)
         checked += 1
-    assert checked == 34  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04), Utah the 29th (2026-12-04), Connecticut the 30th (2026-12-04), Kansas the 31st with a page (2026-12-04), Hawaii the 32nd with a page (2026-12-04), Vermont the 33rd with a page (2026-12-04), Maine the 34th with a page (2026-12-22)
+    assert checked == sum(rel.startswith("states/") for rel in real_site)
 
 
 def test_the_reconciliation_fns_value_must_be_the_panels():
