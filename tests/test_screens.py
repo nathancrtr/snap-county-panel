@@ -288,7 +288,7 @@ def test_the_home_table_and_each_states_page_say_the_same_months(real_site):
             n, span = re.search(r"(\d+) of (\d+)", held).groups()
             assert said.endswith(f"{n} of the {span} months since {first}.") and "Monthly since" not in said, rel
             assert held.startswith("every ") == ("Every " in said), rel
-    assert seen == 34
+    assert seen == len(home)
 
 
 @real

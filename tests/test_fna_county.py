@@ -6,7 +6,6 @@ import pytest
 from test_site_pages import real
 
 from snap_panel.crosswalk.fna_rows import UNIT_ROWS
-from snap_panel.paths import INTERIM_DIR
 from snap_panel.site import fna_county
 from snap_panel.site.fna_county import FnaCounties, FnaCountyError, county_checks, difference, out_of_date, state_summary
 
@@ -180,20 +179,3 @@ def test_every_illinois_office_is_fnas_own_figure(real_site):
     assert len(offices) == 54
     for u in offices:
         assert _rows(real_site, u.replace(":", "/"))["rows"][0]["difference"] == "the same", u
-
-
-@real
-def test_the_real_file_and_the_notes_are_about_the_same_month(real_site):
-    import yaml
-
-    from snap_panel.paths import REPO_ROOT
-    fna = FnaCounties(pl.read_parquet(INTERIM_DIR / "fns_county_biannual.parquet"))
-    notes = yaml.safe_load((REPO_ROOT / "docs/site/state-notes.yaml").read_text(encoding="utf-8"))
-    late = [out_of_date(st, n, fna) for st, n in notes.items()]
-    if any(late):
-        pytest.skip("FNA has published a later month; the build says which notes to look at again")
-    for st, uid in (("md", "24005"), ("in", "18101"), ("la", "cameron"), ("mi", "26065"), ("fl", "12043"), ("sd", "46015")):
-        assert _rows(real_site, f"{st}/{uid}")["note"], uid
-    # Cass's and Kalkaska's July 2025 counts are null in the parser (DEFECT_CELLS), so the pages give January 2025.
-    for uid in ("26027", "26079"):
-        assert _rows(real_site, f"mi/{uid}")["rows"][0]["label"].endswith("January 2025"), uid

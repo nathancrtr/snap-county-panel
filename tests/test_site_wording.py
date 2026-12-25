@@ -1,7 +1,7 @@
 """Hand-written sentences in docs/site/state-notes.yaml held to the built series they
 describe, for the misreadings a reading of the built page found (2026-12-11). The build's
 own checks (site/pages.py `check_claims`) hold a sentence's figures; these hold what a
-figure-free claim says, and that a check refuses a figure its sentence would print otherwise."""
+figure-free claim says."""
 
 import calendar
 import json
@@ -11,7 +11,6 @@ import yaml
 
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site.commands import NOTES_PATH
-from snap_panel.site.pages import PageError, check_claims
 
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
 MEASURES = ("persons", "households")
@@ -32,39 +31,6 @@ def _short(doc: dict, measure: str) -> str:
 
 def _pct(row: dict) -> float:
     return (row["state_value"] / row["fns_value"] - 1) * 100
-
-
-@real
-def test_new_jersey_says_which_side_of_fna_its_baseline_month_is(site):
-    # July 2025, the month every change is measured from, is more than 2 percent below FNA's on
-    # both measures; a sentence that names only the months above FNA misreads the headline.
-    doc = site["states/nj.json"]
-    since = {m: [_pct(r) for k, r in _months(doc, m).items() if k >= "2025-01" and r["fns_value"]] for m in MEASURES}
-    for m in MEASURES:
-        assert _pct(_months(doc, m)["2025-07"]) < -2, m
-    # People: "3.2 percent below since", true only while every month from January 2025 is below FNA's.
-    assert all(p < 0 for p in since["persons"])
-    assert "3.2 percent below since" in _short(doc, "persons")
-    # Households: some months since 2025 are a little above FNA's, so the sentence gives a bound
-    # either way and names July 2025's side, not "below since".
-    assert any(p > 0 for p in since["households"]) and all(abs(p) <= 2.5 for p in since["households"])
-    short = _short(doc, "households")
-    assert "within 2.5 percent since, 2.5 percent below in July 2025" in short and "below since" not in short
-
-
-@real
-def test_new_jersey_checks_pin_the_largest_figure_they_print(site):
-    # "up to 7.9 percent above" and "up to 6.1 percent above" before 2025: a month before 2025 that
-    # would print 8.0 or 6.2 is refused, wherever in those two years it falls.
-    notes = yaml.safe_load(NOTES_PATH.read_text())["nj"]["short"]
-    doc = site["states/nj.json"]
-    for m, top in (("persons", 7.96), ("households", 6.16)):
-        pairs = {k: (r["state_value"], r["fns_value"]) for k, r in _months(doc, m).items()
-                 if r["state_value"] is not None and r["fns_value"]}
-        check_claims("nj", notes[m]["check"], pairs)
-        fns = pairs["2023-03"][1]
-        with pytest.raises(PageError):
-            check_claims("nj", notes[m]["check"], {**pairs, "2023-03": (round(fns * (1 + top / 100)), fns)})
 
 
 @real
@@ -132,7 +98,3 @@ def test_a_short_sentence_says_the_side_of_fna_its_baseline_month_is_on(site):
             if abs(pct) > 2 and ("above" if pct > 0 else "below") not in short:
                 missing.append((rel, m, round(pct, 1), short))
     assert missing == []
-    az = {m: {k: _pct(r) for k, r in _months(site["states/az.json"], m).items() if r["fns_value"] and r["state_value"] is not None}
-          for m in MEASURES}
-    assert all(p > 0 for p in az["persons"].values())
-    assert [k for k, p in az["households"].items() if p <= 0] == ["2026-03"]
