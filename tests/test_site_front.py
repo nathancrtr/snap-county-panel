@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.robotparser import RobotFileParser
 
 import pytest
 import yaml
@@ -245,6 +246,16 @@ def test_the_page_can_be_composed_before_the_manifest_exists():
 def test_robots_and_sitemap_name_the_pages_address():
     assert front.robots_txt(CFF).endswith("Sitemap: https://snapcountypanel.org/sitemap.xml\n")
     assert "<loc>https://snapcountypanel.org/</loc>" in front.sitemap_xml(CFF, {"": "2026-12-23"})
+
+
+def test_robots_keeps_crawlers_off_the_report_form_and_nothing_else():
+    # The standard library's parser takes the first rule that matches, so this holds the order too.
+    robots = RobotFileParser()
+    robots.parse(front.robots_txt(CFF).splitlines())
+    may = lambda path: robots.can_fetch("Googlebot", f"https://snapcountypanel.org{path}")  # noqa: E731
+    assert not may("/report/") and not may("/report/?state=wi&unit=55113&month=2026-11&measure=persons")
+    for path in ("/", "/state/ca/", "/state/ca/flows/", "/unit/wi/55113/", "/notes/", "/app.js", "/data/site/national.json", "/sitemap.xml"):
+        assert may(path), path
 
 
 def test_the_sitemap_dates_a_page_by_its_newest_archived_file(monkeypatch):

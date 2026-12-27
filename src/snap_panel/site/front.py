@@ -977,7 +977,10 @@ def sitemap_dates(files: dict, paths: list[str]) -> dict[str, str]:
 
 
 def robots_txt(cff: dict) -> str:
-    return f"User-agent: *\nAllow: /\n\nSitemap: {site_url(cff)}sitemap.xml\n"
+    """Every page may be crawled but the report form, which has an address for each place and month
+    (the footer's link) and no file of its own. Its line comes first, for a crawler that takes the
+    first rule that matches."""
+    return f"User-agent: *\nDisallow: /report/\nAllow: /\n\nSitemap: {site_url(cff)}sitemap.xml\n"
 
 
 def sitemap_xml(cff: dict, dates: dict[str, str]) -> str:

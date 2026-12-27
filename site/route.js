@@ -71,6 +71,14 @@ export function address({ pathname, search, hash }) {
   return { address: `#${pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/"}${search ?? ""}`, moved: null };
 }
 
+/** Whether the HTML copy a document was served with answers the address now shown, both in the
+ * form `address` gives: the same path, and no measure asked for, since the copy's figures are the
+ * first measure's (index.html leaves the copy hidden for such an address too). */
+export function copyAnswers(own, shown) {
+  const [path, q = ""] = shown.split("?");
+  return path === own.split("?")[0] && !new URLSearchParams(q).has("measure");
+}
+
 /** Which state's notes a notes address shows, from notes.json: the section of the state its
  * path names (`#/notes/az`), or, on an address of the page that once held every state's notes,
  * the section its anchor names or holds (`#/notes?chart=az`, `#/notes?chart=ca-ca_flows-1`,
