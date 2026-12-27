@@ -10,7 +10,7 @@ import { coverRuns } from "./place.js";
 import { usMap } from "./usmap.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare, monthIndex } from "./format.js";
 import { CONTACT, mailtoURL, reportChoices, reportHash, reportMessage } from "./report.js";
-import { address, notesView, parse } from "./route.js";
+import { address, copyAnswers, notesView, parse } from "./route.js";
 import { METHODS, linkPlan, localCopies, once } from "./links.js";
 
 const DATA = "/data/site/";
@@ -1322,6 +1322,9 @@ function enterEntry() {
 let renderSeq = 0;
 let lastPath = null;
 let lastAddress = null;
+/** The page's HTML copy, as the document was served with it (init), or null where the address has
+ * none: {address, nodes, title, view}. */
+let copy = null;
 /** Move focus to a view's heading, so a screen reader starts there. */
 function focusHeading(main) {
   const h1 = main.querySelector("h1");
@@ -1346,7 +1349,7 @@ async function render({ keepScroll = false } = {}) {
   }
   hideTip();
   let ctx = { view: "home", path: "/" };
-  let title = null;
+  let title = null, kept = false;
   try {
     // A malformed escape in the address (/state/%E0/) throws in parse; render draws Not found for it.
     ctx = parse(shown);
@@ -1370,18 +1373,25 @@ async function render({ keepScroll = false } = {}) {
   } catch (e) {
     if (seq !== renderSeq) return;
     redraws.clear();
-    document.documentElement.dataset.view = "missing";
     console.warn(e);
     hideTip();
-    main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
-      h("a", { href: "/?chart=states" }, "Back to all states"), "."));
-    // The footer keeps its citation and license where the manifest loads.
+    // An address with a copy is a page, whatever failed: its copy stays, or comes back. Replacing it
+    // with Not found told a reader on a poor connection, and a search engine whose request for the
+    // data was dropped, that the page does not exist.
+    kept = copy !== null && copyAnswers(copy.address, shown);
+    document.documentElement.dataset.view = kept ? copy.view ?? ctx.view : "missing";
+    if (!kept) {
+      main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
+        h("a", { href: "/?chart=states" }, "Back to all states"), "."));
+    } else if (!copy.nodes[0].isConnected) main.replaceChildren(...copy.nodes);
+    // The footer keeps its citation and license where the manifest loads; the copy's has them already.
     const manifest = await load("manifest.json").catch(() => null);
     if (seq !== renderSeq) return;
-    foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
+    if (manifest || !kept) foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
     title = "Not found";
   }
   document.title = `${title ?? "SNAP"} · SNAP County Panel`;
+  if (kept) document.title = copy.title;
   const target = ctx.anchor && document.getElementById(ctx.anchor);
   if (keepScroll) window.scrollTo(0, y);
   else if (spot) {
@@ -1411,6 +1421,11 @@ function init() {
   // the browser's own restoring, made for whole documents, does not move it first.
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   try { applyTheme(localStorage.getItem(THEME_KEY) ?? "system"); } catch { /* private mode */ }
+  // index.html marks the document where the copy in it is this address's.
+  const root = document.documentElement;
+  if ("copy" in root.dataset) {
+    copy = { address: address(location).address, nodes: [...document.getElementById("main").childNodes], title: document.title, view: root.dataset.view };
+  }
   initSearch(document.getElementById("search"), document.getElementById("search-results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render({ keepScroll: true }));
   // A link to another view of the page moves to its address without loading the document again;

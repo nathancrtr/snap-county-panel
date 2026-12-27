@@ -3782,6 +3782,20 @@ def test_a_mistyped_row_address_is_not_found_without_asking_for_its_file():
     assert check < load_unit.index("load(`units/${ctx.st}/${ctx.id}.json`)")
 
 
+def test_a_page_that_cannot_be_drawn_keeps_its_html_copy():
+    # A data request that failed put Not found over a page that exists, for a reader and for a
+    # search engine alike. Which address a copy answers is run in test_site_route.py; that render
+    # asks before it says Not found is read here, and the page was checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    failed = app.split("async function render(")[1].split("\n}\n")[0].split("  } catch (e) {\n")[1]
+    kept = failed.index("kept = copy !== null && copyAnswers(copy.address, shown);")
+    assert kept < failed.index("if (!kept) {\n      main.replaceChildren(h(\"h1\", {}, \"Not found\")")
+    assert "else if (!copy.nodes[0].isConnected) main.replaceChildren(...copy.nodes);" in failed
+    # The copy is taken before the first render, which may clear it.
+    init = app.split("\nfunction init() {")[1]
+    assert init.index("copy = {") < init.index("\n  render();")
+
+
 def test_going_back_returns_to_where_the_reader_was():
     # Back from a row's page had opened the state's page at its top. app.js keeps each entry's
     # place under a key in its history state and puts it back on a return; read here, checked by

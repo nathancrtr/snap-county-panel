@@ -121,3 +121,23 @@ def test_a_folders_index_html_is_the_folder():
     assert js('r.address({pathname: "/index.html", search: "", hash: ""})') == {"address": "#/", "moved": None}
     assert js('r.address({pathname: "/state/oh/index.html", search: "", hash: ""})')["address"] == "#/state/oh"
     assert js('r.address({pathname: "/index.html", search: "", hash: "#/state/oh"})')["moved"] == "/state/oh/"
+
+
+def test_a_pages_html_copy_answers_its_own_address_and_no_other():
+    # What the page falls back on when it cannot be drawn: its copy, or, without one, Not found.
+    def answers(opened: str, now: str) -> bool:
+        def at(url: str) -> str:
+            path, _, search = url.partition("?")
+            return f"r.address({json.dumps({'pathname': path, 'search': search and '?' + search, 'hash': ''})}).address"
+        return js(f"r.copyAnswers({at(opened)}, {at(now)})")
+
+    assert answers("/unit/wi/55113/", "/unit/wi/55113/") is True
+    assert answers("/", "/") is True and answers("/", "/index.html") is True
+    # An anchor moves within the page, whichever of the two addresses has it.
+    assert answers("/state/mo/?chart=rows", "/state/mo/?chart=rows") is True
+    assert answers("/state/mo/?chart=rows", "/state/mo/") is True
+    # Another page reached from this one has no copy here, nor has another measure of this one.
+    assert answers("/unit/wi/55113/", "/unit/wi/55035/") is False
+    assert answers("/state/wi/", "/unit/wi/55113/") is False and answers("/", "/state/wi/") is False
+    assert answers("/state/mo/", "/state/mo/?measure=households") is False
+    assert answers("/state/mo/", "/state/mo/?chart=rows&measure=households") is False

@@ -25,7 +25,8 @@ five-year survey rates.
 ## The pages
 
 Each page has a path (`/state/oh/`). Every page but the report form is also written as HTML that
-needs no script, and the script draws over it. The header has the site's name, three links and a search
+needs no script, and the script draws over it. Where the script cannot draw a page, because its data did not
+load, the HTML stays; Not found is for an address with no page. The header has the site's name, three links and a search
 box, and the footer has the citation, the license, the report link and the panel's hash. The home page has
 neither the header's box nor the footer's citation, since both are in the page, and a county's page has its
 citation in the box at its end.
