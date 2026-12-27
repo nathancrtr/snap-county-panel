@@ -1323,7 +1323,7 @@ let renderSeq = 0;
 let lastPath = null;
 let lastAddress = null;
 /** The page's HTML copy, as the document was served with it (init), or null where the address has
- * none: {address, nodes, title, view}. */
+ * none: {address, nodes, foot, title, view}. */
 let copy = null;
 /** Move focus to a view's heading, so a screen reader starts there. */
 function focusHeading(main) {
@@ -1384,10 +1384,10 @@ async function render({ keepScroll = false } = {}) {
       main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
         h("a", { href: "/?chart=states" }, "Back to all states"), "."));
     } else if (!copy.nodes[0].isConnected) main.replaceChildren(...copy.nodes);
-    // The footer keeps its citation and license where the manifest loads; the copy's has them already.
+    // The footer keeps its citation and license where the manifest loads; the copy's own has them written in.
     const manifest = await load("manifest.json").catch(() => null);
     if (seq !== renderSeq) return;
-    if (manifest || !kept) foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
+    foot.replaceChildren(...(kept && !manifest ? copy.foot : footer(ctx, manifest).filter(Boolean)));
     title = "Not found";
   }
   document.title = `${title ?? "SNAP"} · SNAP County Panel`;
@@ -1421,10 +1421,12 @@ function init() {
   // the browser's own restoring, made for whole documents, does not move it first.
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   try { applyTheme(localStorage.getItem(THEME_KEY) ?? "system"); } catch { /* private mode */ }
-  // index.html marks the document where the copy in it is this address's.
+  // index.html marks the document where the copy in it is its path's. The path alone is the copy's
+  // address: a hash can name another page (/state/oh/#/ is the home page).
   const root = document.documentElement;
   if ("copy" in root.dataset) {
-    copy = { address: address(location).address, nodes: [...document.getElementById("main").childNodes], title: document.title, view: root.dataset.view };
+    copy = { address: address({ pathname: location.pathname }).address, nodes: [...document.getElementById("main").childNodes],
+      foot: [...document.getElementById("footer").childNodes], title: document.title, view: root.dataset.view };
   }
   initSearch(document.getElementById("search"), document.getElementById("search-results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render({ keepScroll: true }));

@@ -3791,9 +3791,13 @@ def test_a_page_that_cannot_be_drawn_keeps_its_html_copy():
     kept = failed.index("kept = copy !== null && copyAnswers(copy.address, shown);")
     assert kept < failed.index("if (!kept) {\n      main.replaceChildren(h(\"h1\", {}, \"Not found\")")
     assert "else if (!copy.nodes[0].isConnected) main.replaceChildren(...copy.nodes);" in failed
-    # The copy is taken before the first render, which may clear it.
+    # Its styles, its title and, where the manifest did not load, its footer come with it.
+    assert 'dataset.view = kept ? copy.view ?? ctx.view : "missing";' in failed
+    assert "foot.replaceChildren(...(kept && !manifest ? copy.foot : footer(ctx, manifest).filter(Boolean)));" in failed
+    assert "\n  if (kept) document.title = copy.title;\n" in failed
+    # The copy is taken before the first render, which may clear it, and is its path's, whatever the hash names.
     init = app.split("\nfunction init() {")[1]
-    assert init.index("copy = {") < init.index("\n  render();")
+    assert init.index("copy = { address: address({ pathname: location.pathname }).address,") < init.index("\n  render();")
 
 
 def test_going_back_returns_to_where_the_reader_was():
